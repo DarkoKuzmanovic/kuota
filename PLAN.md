@@ -519,6 +519,7 @@
 | G-19 | Muse Code provider and secret-safe integration | PASS | 2026-11-22. Integration gates on `main` (typecheck; Node 809/809 incl. `/usr/bin/node`; QML 462/462; validate:plasma; build:artifact); owner live panel check approved by Darko before release; released as v2.2.0 (commit `c1d93f0`). |
 | G-20 | Overview tab and popup redesign | PASS | 2026-11-22. Integration gates on `main` (typecheck; Node 809/809 incl. `/usr/bin/node`; QML 462/462; validate:plasma; build:artifact); owner live panel check approved by Darko before release; released as v2.2.0 (commit `c1d93f0`). |
 | G-21 | Offline `kuota doctor` | PASS | 2026-11-22. Integration gates on `main` (typecheck; Node 809/809 incl. `/usr/bin/node`; QML 462/462; validate:plasma; build:artifact); owner live panel check approved by Darko before release; released as v2.2.0 (commit `c1d93f0`). |
+| G-22 | Assumed window durations for pace ticks | Code gates PASS; owner acceptance PENDING | 2026-11-29. Typecheck 0; Node 809/809; QML 471/471; validate:plasma 0; build:artifact 0 (sequential clean-dist runs). Independent `reviewer`: PASS with should-fixes — P2 Kimi `week` id collision fixed with the positional rule (index 0 only), P3 test gap closed, P3 detail-delegate consistency guard applied. Visual captures in `.cache/m22-shots/`. Release awaits owner live panel acceptance. |
 
 ## Handoff Block
 
@@ -1745,6 +1746,40 @@ credential writes. `status` remains unchanged.
 - [x] **Issue #8 close-the-loop note:** the offline command slice and its
   verification are recorded here; the issue remains open, and UI
   freshness/retry provenance is a separate approved slice.
+
+## Milestone 22 — Assumed window durations for elapsed-time ticks
+
+**Owner decisions recorded 2026-11-29** (scope: fixed-only · appearance:
+distinct · configuration: default-on, no setting); spec
+`docs/specs/2026-11-29-assumed-window-durations.md`. This amends the M20
+spec's "never inferred" rule for a closed set of fixed-length windows whose
+provider wire identity encodes the duration. Presentation-only: the collector
+contract, adapters and schema are unchanged, and wire-reported durations
+always win.
+
+**Counters:** reviews 1 · correction rounds 1 · oracle 0 · direct edits 2.
+
+- [x] Test and implement the closed assumption table and window-id passthrough
+  in `full-model.js` (reported wins; no inference from labels; Kimi short and
+  OpenCode rolling excluded; monthly/billing windows never).
+  RED first: 5 new failures against the unimplemented table (465 passing).
+  Independent review (see below) added the Kimi positional rule: a Kimi short
+  window can also be emitted with the id `week`, so `week` assumes only at
+  window index 0 — spec and tests updated (`test_kimiWeekAssumptionOnlyInGenuineWeeklyPosition`).
+- [x] Test and implement distinct assumed-tick rendering (hollow) and
+  "(assumed duration)" tooltip/accessible text in `FullRepresentation.qml`.
+  Hollow tick: 4 px wide, transparent fill, 1 px border in the text color;
+  reported ticks unchanged (solid 2 px).
+- [x] Refresh README, changelog.
+- [ ] Gate G-22 — code gates PASSED 2026-11-29, owner acceptance PENDING:
+  sequential clean-`dist` runs: typecheck 0; Node 809/809; QML 471/471;
+  validate:plasma 0; build:artifact 0. Independent `reviewer` verdict PASS
+  with should-fixes; the correction round applied the Kimi positional rule
+  (P2) and the detail-delegate consistency guard (P3), re-ran every gate
+  green. Visual verification: synthetic-snapshot captures in
+  `.cache/m22-shots/` show hollow assumed ticks on Claude's session/weekly
+  bars versus solid reported ticks on Codex's bars. Awaiting owner live
+  panel acceptance before release.
 
 ## Deferred providers
 

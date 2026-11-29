@@ -40,9 +40,14 @@ code. To build from source instead, see [Installation](#installation).
   reported percentage window (or a count when no percentage is available), its
   reset, and current state. Select a row for that provider's details.
 - **Detail view:** usage cards, reset countdowns, last-successful update time,
-  and provider-specific facts. A pace tick marks elapsed time only when the
-  provider reports both a reset and window duration: Codex and OpenDesign
-  windows, Muse's current window, and Kimi's short window can supply these.
+  and provider-specific facts. A solid pace tick marks elapsed window time when
+  the provider reports both a reset and a window duration (Codex and OpenDesign
+  windows, Muse's current window, Kimi's short window). A hollow tick marks the
+  same for fixed-length windows whose duration is encoded in the provider's own
+  wire identity (Claude's session and weekly windows, the weekly windows of
+  Grok, Kimi, OpenCode, CommandCode and Muse, CommandCode's five-hour window);
+  the tooltip says "assumed duration". Variable-length billing periods never
+  get a tick.
 - **Appearance settings:** provider visibility/order, font family/scale,
   separators, spacing, custom icons, accents, text color, and opacity.
 - **Independent refresh:** a short-lived Node collector fetches providers

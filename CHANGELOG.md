@@ -13,6 +13,18 @@ left unread on disk (see **Removed** under [1.3.0]).
 
 ## [Unreleased]
 
+### Added
+
+- **Assumed-duration pace ticks.** Fixed-length windows whose duration is
+  encoded in the provider's own wire identity (Claude's session and weekly
+  windows, the weekly windows of Grok, Kimi, OpenCode, CommandCode and Muse,
+  CommandCode's five-hour window) now show an elapsed-time tick even though
+  the provider never reports a duration in seconds. These ticks render hollow,
+  their tooltip and accessible text say "assumed duration", and a wire-reported
+  duration always wins. Variable-length billing periods (monthly/plan/budget
+  windows) never get a tick, and the collector contract is unchanged — the
+  assumption is presentation-only.
+
 ## [2.2.0] - 2026-11-22
 
 ### Added

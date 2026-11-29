@@ -298,15 +298,29 @@ FocusScope {
         return Math.max(0, Math.min(1, elapsed));
     }
 
-    function paceAccessibleText(pace) {
-        return pace >= 0 ? qsTr("%1% of window time elapsed").arg(Math.round(pace * 100)) : "";
+    // Source of a row's pace duration: the wire-reported value wins; the closed
+    // fixed-length assumption table (full-model.js) fills in when it is absent.
+    function paceDurationSeconds(row) {
+        return row.durationSeconds !== undefined ? row.durationSeconds : row.assumedDurationSeconds;
     }
 
-    function progressDescription(row, pace) {
+    function paceIsAssumed(row) {
+        return row.durationSeconds === undefined && row.assumedDurationSeconds !== undefined;
+    }
+
+    function paceAccessibleText(pace, assumed) {
+        if (pace < 0) return "";
+        var percent = Math.round(pace * 100);
+        return assumed === true
+            ? qsTr("%1% of window time elapsed (assumed duration)").arg(percent)
+            : qsTr("%1% of window time elapsed").arg(percent);
+    }
+
+    function progressDescription(row, pace, assumed) {
         var used = row.usedPercent !== undefined
             ? qsTr("%1% used").arg(Math.floor(row.usedPercent))
             : windowCountsText(row);
-        var elapsed = paceAccessibleText(pace);
+        var elapsed = paceAccessibleText(pace, assumed);
         if (used.length === 0) return elapsed;
         return elapsed.length > 0 ? qsTr("%1 · %2").arg(used).arg(elapsed) : used;
     }
@@ -386,7 +400,7 @@ FocusScope {
             parts.push(reset);
         }
         if (row.primary !== undefined && row.primary.progressFraction !== undefined) {
-            var pace = paceAccessibleText(paceFraction(row.primary.resetAt, row.primary.durationSeconds));
+            var pace = paceAccessibleText(paceFraction(row.primary.resetAt, paceDurationSeconds(row.primary)), paceIsAssumed(row.primary));
             if (pace.length > 0) {
                 parts.push(pace);
             }
@@ -423,7 +437,7 @@ FocusScope {
             parts.push(reset);
         }
         if (row.progressFraction !== undefined) {
-            var pace = paceAccessibleText(paceFraction(row.resetAt, row.durationSeconds));
+            var pace = paceAccessibleText(paceFraction(row.resetAt, paceDurationSeconds(row)), paceIsAssumed(row));
             if (pace.length > 0) {
                 parts.push(pace);
             }
@@ -462,16 +476,22 @@ FocusScope {
     }
 
     // Pace marker: a narrow tick over a bar, in the text color so it reads on
-    // both the fill and the track in light and dark themes.
+    // both the fill and the track in light and dark themes. Ticks from an
+    // ASSUMED duration (the fixed-length table, not the wire) render hollow:
+    // wider, transparent fill, 1 px border — visually distinct at a glance.
     component PaceTick: Rectangle {
         property real fraction: -1
+        property bool assumed: false
+        objectName: "paceTick"
         visible: fraction >= 0
-        width: 2
+        width: assumed ? 4 : 2
         x: Math.round(Math.max(0, Math.min(parent.width - width, fraction * parent.width - width / 2)))
         y: -2
         height: parent.height + 4
         radius: 1
-        color: Kirigami.Theme.textColor
+        color: assumed ? "transparent" : Kirigami.Theme.textColor
+        border.width: assumed ? 1 : 0
+        border.color: Kirigami.Theme.textColor
         opacity: 0.8
     }
 
@@ -558,7 +578,8 @@ FocusScope {
                         required property int index
                         readonly property var primary: modelData.primary !== undefined ? modelData.primary : null
                         readonly property bool hasBar: primary !== null && primary.progressFraction !== undefined
-                        readonly property real pace: hasBar ? fullRoot.paceFraction(primary.resetAt, primary.durationSeconds) : -1
+                        readonly property real pace: hasBar ? fullRoot.paceFraction(primary.resetAt, fullRoot.paceDurationSeconds(primary)) : -1
+                        readonly property bool paceAssumed: hasBar && fullRoot.paceIsAssumed(primary)
                         readonly property string resetText: fullRoot.overviewResetText(modelData)
 
                         objectName: "overviewRow_" + modelData.providerId
@@ -674,7 +695,7 @@ FocusScope {
                                     Accessible.name: overviewRow.primary !== null
                                         ? qsTr("%1 progress").arg(overviewRow.primary.label) : ""
                                     Accessible.description: overviewRow.primary !== null
-                                        ? fullRoot.progressDescription(overviewRow.primary, overviewRow.pace) : ""
+                                        ? fullRoot.progressDescription(overviewRow.primary, overviewRow.pace, overviewRow.paceAssumed) : ""
                                     Controls.ToolTip.text: Accessible.description
                                     Controls.ToolTip.visible: paceHover.hovered && overviewRow.pace >= 0
                                     Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -697,6 +718,7 @@ FocusScope {
                                     }
                                     PaceTick {
                                         fraction: overviewRow.pace
+                                        assumed: overviewRow.paceAssumed
                                     }
                                 }
 
@@ -809,8 +831,9 @@ FocusScope {
                         id: windowRow
                         required property var modelData
                         readonly property real pace: modelData.progressFraction !== undefined
-                            ? fullRoot.paceFraction(modelData.resetAt, modelData.durationSeconds)
+                            ? fullRoot.paceFraction(modelData.resetAt, fullRoot.paceDurationSeconds(modelData))
                             : -1
+                        readonly property bool paceAssumed: modelData.progressFraction !== undefined && fullRoot.paceIsAssumed(modelData)
                         readonly property string countdown: fullRoot.showCountdown
                             ? fullRoot.countdownDurationText(modelData.resetAt)
                             : ""
@@ -877,7 +900,7 @@ FocusScope {
                                     id: windowBar
                                     objectName: "detailProgressBar"
                                     hoverEnabled: true
-                                    Accessible.description: fullRoot.progressDescription(windowRow.modelData, windowRow.pace)
+                                    Accessible.description: fullRoot.progressDescription(windowRow.modelData, windowRow.pace, windowRow.paceAssumed)
                                     Controls.ToolTip.text: Accessible.description
                                     Controls.ToolTip.visible: hovered && windowRow.pace >= 0
                                     Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -890,6 +913,7 @@ FocusScope {
                                 }
                                 PaceTick {
                                     fraction: windowRow.pace
+                                    assumed: windowRow.paceAssumed
                                 }
                             }
 

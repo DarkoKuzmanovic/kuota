@@ -856,4 +856,117 @@ TestCase {
         compare(factValue(FullModel.buildFullViewModel({ id: "muse", state: "ok", details: { muse: {} } }), "Plan"), null);
         verify(FullModel.buildFullViewModel({ id: "muse", state: "auth-needed" }).stateMessage.indexOf("sign in at dev.meta.ai in Firefox") !== -1);
     }
+
+    // ---- 2026-11-29 assumed window durations (M22) ----
+
+    function test_windowIdPassesThroughToRows() {
+        var model = FullModel.buildFullViewModel(Fixtures.validClaudeProvider({
+            windows: [Fixtures.validWindow({ id: "session", label: "Session (5-hour)" })]
+        }));
+        compare(windowRow(model, 0).id, "session");
+
+        var row = overviewRow(FullModel.buildOverviewModel(["claude"], [Fixtures.validClaudeProvider({
+            windows: [Fixtures.validWindow({ id: "weekly-all", usedPercent: 42 })]
+        })]), "claude");
+        compare(row.primary.id, "weekly-all");
+    }
+
+    function test_assumedDurationTableEntries() {
+        function assumedFor(providerId, windowId, label) {
+            var model = FullModel.buildFullViewModel({
+                id: providerId, state: "ok",
+                windows: [{ id: windowId, label: label, usedPercent: 10, resetAt: "2026-07-14T10:00:00.000Z" }]
+            });
+            return windowRow(model, 0).assumedDurationSeconds;
+        }
+        compare(assumedFor("claude", "session", "Session (5-hour)"), 18000);
+        compare(assumedFor("claude", "weekly-all", "Weekly (all)"), 604800);
+        compare(assumedFor("claude", "weekly-oauth-apps", "OAuth apps"), 604800);
+        compare(assumedFor("claude", "weekly-opus", "Weekly Opus"), 604800);
+        compare(assumedFor("grok", "week", "7d"), 604800);
+        compare(assumedFor("kimi", "week", "Week"), 604800);
+        compare(assumedFor("opencode", "weekly", "Weekly"), 604800);
+        compare(assumedFor("commandcode", "fiveHour", "5h"), 18000);
+        compare(assumedFor("commandcode", "weekly", "Weekly"), 604800);
+        compare(assumedFor("muse", "weekly", "Weekly"), 604800);
+    }
+
+    function test_kimiWeekAssumptionOnlyInGenuineWeeklyPosition() {
+        // G-22 review finding: a Kimi SHORT window can also receive the id
+        // "week" (minutes loosely parsed but seconds not exact-enum), so the
+        // assumption applies only to windows[0], the genuine weekly position.
+        var collision = FullModel.buildFullViewModel({
+            id: "kimi", state: "ok",
+            windows: [
+                { id: "week", label: "Week", usedPercent: 30 },
+                { id: "week", label: "Week", usedPercent: 10 }
+            ]
+        });
+        compare(windowRow(collision, 0).assumedDurationSeconds, 604800, "genuine weekly keeps the assumption");
+        verify(windowRow(collision, 1).assumedDurationSeconds === undefined, "colliding short window never assumes");
+
+        // A week id anywhere but the first position gets nothing, even alone in id terms.
+        var shifted = FullModel.buildFullViewModel({
+            id: "kimi", state: "ok",
+            windows: [
+                { id: "5h", label: "5h", usedPercent: 30 },
+                { id: "week", label: "Week", usedPercent: 10 }
+            ]
+        });
+        verify(windowRow(shifted, 1).assumedDurationSeconds === undefined, "week outside the weekly position");
+    }
+
+    function test_reportedDurationWinsOverAssumption() {
+        // A provider that starts reporting a real duration: the wire value is
+        // used verbatim and the row never claims an assumption.
+        var model = FullModel.buildFullViewModel(Fixtures.validClaudeProvider({
+            windows: [Fixtures.validWindow({ id: "session", label: "Session", durationSeconds: 14400 })]
+        }));
+        compare(windowRow(model, 0).durationSeconds, 14400);
+        verify(windowRow(model, 0).assumedDurationSeconds === undefined, "reported wins, no assumption recorded");
+    }
+
+    function test_noAssumptionForUnknownMonthlyOrExcludedWindows() {
+        function assumedFor(providerId, windowId) {
+            var model = FullModel.buildFullViewModel({
+                id: providerId, state: "ok",
+                windows: [{ id: windowId, label: windowId, usedPercent: 10 }]
+            });
+            return windowRow(model, 0).assumedDurationSeconds;
+        }
+        // Billing-period / monthly windows: variable length, never assumed.
+        verify(assumedFor("grok", "month") === undefined, "grok month");
+        verify(assumedFor("opencode", "monthly") === undefined, "opencode monthly");
+        verify(assumedFor("cursor", "plan") === undefined, "cursor plan");
+        verify(assumedFor("mistral", "vibe") === undefined, "mistral vibe");
+        verify(assumedFor("mistral", "api") === undefined, "mistral api");
+        verify(assumedFor("kimi", "month") === undefined, "kimi month");
+        // OpenCode rolling: the wire key carries no duration semantics.
+        verify(assumedFor("opencode", "rolling") === undefined, "opencode rolling");
+        // Kimi short windows: the id can be the adapter's unknown-length fallback label.
+        verify(assumedFor("kimi", "5h") === undefined, "kimi 5h");
+        verify(assumedFor("kimi", "daily") === undefined, "kimi daily");
+        // Unknown ids, wrong provider, and ids that merely resemble the prefix rule.
+        verify(assumedFor("claude", "weeklyx") === undefined, "prefix needs the dash");
+        verify(assumedFor("claude", "weekly") === undefined, "claude never emits a bare weekly id");
+        verify(assumedFor("codex", "primary") === undefined, "codex primary");
+        verify(assumedFor("opendesign", "5h") === undefined, "opendesign reports real durations");
+        verify(assumedFor("claude", "weekly-") === undefined, "empty suffix");
+    }
+
+    function test_overviewPrimaryCarriesAssumedDuration() {
+        var row = overviewRow(FullModel.buildOverviewModel(["claude"], [Fixtures.validClaudeProvider({
+            windows: [Fixtures.validWindow({ id: "session", label: "Session", usedPercent: 40, resetAt: "2026-07-14T12:00:00.000Z" })]
+        })]), "claude");
+        compare(row.primary.assumedDurationSeconds, 18000);
+        verify(row.primary.durationSeconds === undefined);
+
+        // Reported duration still wins in the overview primary too.
+        var reported = overviewRow(FullModel.buildOverviewModel(["codex"], [{
+            id: "codex", state: "ok",
+            windows: [{ id: "primary", label: "5h", usedPercent: 40, resetAt: "2026-07-14T12:00:00.000Z", durationSeconds: 18000 }]
+        }]), "codex");
+        compare(reported.primary.durationSeconds, 18000);
+        verify(reported.primary.assumedDurationSeconds === undefined);
+    }
 }

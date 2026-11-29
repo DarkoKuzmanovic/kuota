@@ -219,6 +219,12 @@ function overviewPrimary(windowRow) {
     if (windowRow.durationSeconds !== undefined) {
         primary.durationSeconds = windowRow.durationSeconds;
     }
+    if (windowRow.id !== undefined) {
+        primary.id = windowRow.id;
+    }
+    if (windowRow.assumedDurationSeconds !== undefined) {
+        primary.assumedDurationSeconds = windowRow.assumedDurationSeconds;
+    }
     return primary;
 }
 
@@ -256,16 +262,70 @@ function buildWindowRows(record, thresholds, accentColor) {
         if (!isRecord(window)) {
             continue;
         }
-        rows.push(buildWindowRow(window, thresholds, accentColor));
+        rows.push(buildWindowRow(record.id, window, i, thresholds, accentColor));
     }
     return rows;
 }
 
-function buildWindowRow(window, thresholds, accentColor) {
+// ---- Assumed window durations (spec 2026-11-29-assumed-window-durations.md) ----
+//
+// Closed presentation-only table: fixed-length windows whose provider wire
+// identity itself encodes the duration. NEVER inferred from labels, never
+// applied to variable-length billing/monthly windows, never added to the
+// collector document — a wire-reported `durationSeconds` always wins.
+// Excluded by design: Kimi short windows (the adapter falls back to label
+// "5h" for unknown lengths) and OpenCode `rolling` (the recon documented it
+// only as "~5h"; the key carries no duration semantics).
+var ASSUMED_WINDOW_DURATIONS = Object.freeze({
+    claude: Object.freeze({
+        exact: Object.freeze({ session: 18000 }),
+        // weekly-all, weekly-oauth-apps and every dynamic per-model weekly.
+        prefixes: Object.freeze({ "weekly-": 604800 })
+    }),
+    grok: Object.freeze({ exact: Object.freeze({ week: 604800 }) }),
+    kimi: Object.freeze({ exact: Object.freeze({ week: 604800 }) }),
+    opencode: Object.freeze({ exact: Object.freeze({ weekly: 604800 }) }),
+    commandcode: Object.freeze({ exact: Object.freeze({ fiveHour: 18000, weekly: 604800 }) }),
+    muse: Object.freeze({ exact: Object.freeze({ weekly: 604800 }) })
+});
+
+// Seconds or undefined: exact id match first, then the provider's prefix rules.
+// Kimi's `week` additionally requires windowIndex 0 (the genuine weekly row,
+// emitted first by the adapter): a Kimi SHORT window can also receive the id
+// "week" when the wire duration parses as minutes but not as exact-enum
+// seconds (G-22 review finding), and its real length can be 7–30 days.
+function assumedWindowDuration(providerId, windowId, windowIndex) {
+    if (typeof windowId !== "string" || windowId.length === 0 ||
+        !Object.prototype.hasOwnProperty.call(ASSUMED_WINDOW_DURATIONS, providerId)) {
+        return undefined;
+    }
+    var entry = ASSUMED_WINDOW_DURATIONS[providerId];
+    if (providerId === "kimi" && windowId === "week" && windowIndex !== 0) {
+        return undefined;
+    }
+    if (entry.exact !== undefined && Object.prototype.hasOwnProperty.call(entry.exact, windowId)) {
+        return entry.exact[windowId];
+    }
+    if (entry.prefixes !== undefined) {
+        for (var prefix in entry.prefixes) {
+            if (Object.prototype.hasOwnProperty.call(entry.prefixes, prefix) &&
+                windowId.length > prefix.length && windowId.indexOf(prefix) === 0) {
+                return entry.prefixes[prefix];
+            }
+        }
+    }
+    return undefined;
+}
+
+function buildWindowRow(providerId, window, windowIndex, thresholds, accentColor) {
     var row = {
         label: typeof window.label === "string" ? window.label : "",
         thresholdLevel: THRESHOLD_LEVEL.NONE
     };
+
+    if (typeof window.id === "string" && window.id.length > 0) {
+        row.id = window.id;
+    }
 
     if (typeof window.usedPercent === "number") {
         row.usedPercent = window.usedPercent;
@@ -279,12 +339,17 @@ function buildWindowRow(window, thresholds, accentColor) {
     if (typeof window.resetAt === "string" && window.resetAt.length > 0) {
         row.resetAt = window.resetAt;
     }
-    // Reported window length only (schema v2 optional `durationSeconds`);
-    // never inferred from a label or a customary provider period.
+    // Reported window length (schema v2 optional `durationSeconds`) wins.
+    // When absent, the closed fixed-length table may still assume one —
+    // presentation-only, never inferred from a label or billing period.
     if (typeof window.durationSeconds === "number" && isFinite(window.durationSeconds) && window.durationSeconds > 0) {
         row.durationSeconds = window.durationSeconds;
+    } else {
+        var assumed = assumedWindowDuration(providerId, row.id, windowIndex);
+        if (assumed !== undefined) {
+            row.assumedDurationSeconds = assumed;
+        }
     }
-
     var utilization = utilizationPercent(window);
     row.thresholdLevel = thresholdLevelFromUtilization(utilization, thresholds);
     // Accent tints the bar only when no threshold is active; "" = rep default.

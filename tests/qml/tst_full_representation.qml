@@ -446,12 +446,15 @@ TestCase {
         compare(full.paceAccessibleText(-1), "");
     }
 
-    function test_paceMarkerOnlyWhenDurationIsReported() {
+    function test_paceMarkerRequiresKnownDuration() {
+        // Reported duration → pace. A window id outside the assumption table
+        // with no reported duration → no pace (2026-11-29: fixed-length
+        // windows in the table DO get assumed pace; see the M22 tests below).
         full.nowMs = Date.parse("2026-07-14T07:30:00.000Z");
         full.providerOrder = ["codex", "claude"];
         full.snapshot = sampleSnapshot([
             { id: "codex", state: "ok", windows: [{ id: "primary", label: "5h", usedPercent: 40, resetAt: "2026-07-14T10:00:00.000Z", durationSeconds: 18000 }] },
-            Fixtures.validClaudeProvider({ windows: [Fixtures.validWindow({ label: "5h", usedPercent: 40, resetAt: "2026-07-14T10:00:00.000Z" })] })
+            Fixtures.validClaudeProvider({ windows: [Fixtures.validWindow({ id: "oauth-credits", label: "Credits", usedPercent: 40, resetAt: "2026-07-14T10:00:00.000Z" })] })
         ]);
         verify(full.overviewAccessibleName(overviewRow("codex")).indexOf("50% of window time elapsed") !== -1);
         verify(full.overviewAccessibleName(overviewRow("claude")).indexOf("elapsed") === -1);
@@ -472,6 +475,87 @@ TestCase {
         verify(full.windowAccessibleName(row).indexOf("50% of window time elapsed") !== -1);
         full.nowMs = Date.parse("2026-07-14T08:45:00.000Z");
         verify(full.windowAccessibleName(row).indexOf("75% of window time elapsed") !== -1, "advances with the clock");
+    }
+
+    // ---- 2026-11-29 assumed durations (M22): fixed-length windows whose wire
+    // identity encodes the duration get a hollow tick marked "(assumed duration)".
+
+    function test_assumedPaceForFixedLengthWindows() {
+        full.nowMs = Date.parse("2026-07-14T07:30:00.000Z");
+        full.providerOrder = ["claude"];
+        full.snapshot = sampleSnapshot([
+            Fixtures.validClaudeProvider({
+                windows: [Fixtures.validWindow({ id: "session", label: "Session (5-hour)", usedPercent: 40, resetAt: "2026-07-14T10:00:00.000Z" })]
+            })
+        ]);
+        // No wire duration, but the session window is fixed-length 5h.
+        verify(full.activeModel === null || full.activeModel.windows.length === 0 || full.activeModel.windows[0].durationSeconds === undefined);
+        compare(full.overviewRowsItem.itemAt(0).pace, 0.5);
+        var overviewBar = findChild(full.overviewRowsItem.itemAt(0), "overviewProgressBar");
+        compare(overviewBar.Accessible.description, "40% used · 50% of window time elapsed (assumed duration)");
+        compare(overviewBar.Controls.ToolTip.text, overviewBar.Accessible.description);
+        verify(full.overviewAccessibleName(overviewRow("claude")).indexOf("50% of window time elapsed (assumed duration)") !== -1);
+
+        show("claude");
+        var detailBar = findChild(full, "detailProgressBar");
+        verify(detailBar !== null);
+        compare(detailBar.Accessible.description, "40% used · 50% of window time elapsed (assumed duration)");
+        var row = full.activeModel.windows[0];
+        verify(row.durationSeconds === undefined);
+        compare(row.assumedDurationSeconds, 18000);
+        verify(full.windowAccessibleName(row).indexOf("(assumed duration)") !== -1);
+        full.nowMs = Date.parse("2026-07-14T08:45:00.000Z");
+        verify(full.windowAccessibleName(row).indexOf("75% of window time elapsed") !== -1, "assumed pace advances with the clock");
+    }
+
+    function test_assumedTicksAreHollowAndReportedTicksSolid() {
+        full.nowMs = Date.parse("2026-07-14T07:30:00.000Z");
+        full.providerOrder = ["claude", "codex"];
+        full.snapshot = sampleSnapshot([
+            Fixtures.validClaudeProvider({
+                windows: [Fixtures.validWindow({ id: "session", label: "Session", usedPercent: 40, resetAt: "2026-07-14T10:00:00.000Z" })]
+            }),
+            { id: "codex", state: "ok", windows: [{ id: "primary", label: "5h", usedPercent: 40, resetAt: "2026-07-14T10:00:00.000Z", durationSeconds: 18000 }] }
+        ]);
+        var assumedBar = findChild(full.overviewRowsItem.itemAt(0), "overviewProgressBar");
+        var reportedBar = findChild(full.overviewRowsItem.itemAt(1), "overviewProgressBar");
+        var assumedTick = findChild(assumedBar, "paceTick");
+        var reportedTick = findChild(reportedBar, "paceTick");
+        verify(assumedTick !== null, "assumed tick renders");
+        verify(reportedTick !== null, "reported tick renders");
+        verify(assumedTick.visible);
+        verify(reportedTick.visible);
+        verify(assumedTick.border.width > 0, "assumed tick is hollow (outlined)");
+        compare(reportedTick.border.width, 0, "reported tick stays solid");
+
+        show("claude");
+        var detailBar = findChild(full, "detailProgressBar");
+        // The detail PaceTick is a sibling of the ProgressBar inside their
+        // shared wrapper Item, not a child of the bar itself.
+        var detailTick = findChild(detailBar.parent, "paceTick");
+        verify(detailTick !== null);
+        verify(detailTick.border.width > 0, "detail assumed tick is hollow too");
+
+        show("codex");
+        detailBar = findChild(full, "detailProgressBar");
+        detailTick = findChild(detailBar.parent, "paceTick");
+        verify(detailTick !== null);
+        compare(detailTick.border.width, 0, "detail reported tick stays solid");
+    }
+
+    function test_reportedDurationKeepsUnmarkedTextWhenAssumptionExists() {
+        // A table window that starts reporting its duration must read as
+        // authoritative again: no "(assumed duration)" marker anywhere.
+        full.nowMs = Date.parse("2026-07-14T07:30:00.000Z");
+        full.providerOrder = ["claude"];
+        full.snapshot = sampleSnapshot([
+            Fixtures.validClaudeProvider({
+                windows: [Fixtures.validWindow({ id: "session", label: "Session", usedPercent: 40, resetAt: "2026-07-14T10:00:00.000Z", durationSeconds: 18000 })]
+            })
+        ]);
+        var overviewBar = findChild(full.overviewRowsItem.itemAt(0), "overviewProgressBar");
+        compare(overviewBar.Accessible.description, "40% used · 50% of window time elapsed");
+        verify(full.overviewAccessibleName(overviewRow("claude")).indexOf("assumed") === -1);
     }
 
     // ---- Detail cards ----
