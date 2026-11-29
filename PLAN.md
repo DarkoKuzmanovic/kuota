@@ -519,13 +519,13 @@
 | G-19 | Muse Code provider and secret-safe integration | PASS | 2026-11-22. Integration gates on `main` (typecheck; Node 809/809 incl. `/usr/bin/node`; QML 462/462; validate:plasma; build:artifact); owner live panel check approved by Darko before release; released as v2.2.0 (commit `c1d93f0`). |
 | G-20 | Overview tab and popup redesign | PASS | 2026-11-22. Integration gates on `main` (typecheck; Node 809/809 incl. `/usr/bin/node`; QML 462/462; validate:plasma; build:artifact); owner live panel check approved by Darko before release; released as v2.2.0 (commit `c1d93f0`). |
 | G-21 | Offline `kuota doctor` | PASS | 2026-11-22. Integration gates on `main` (typecheck; Node 809/809 incl. `/usr/bin/node`; QML 462/462; validate:plasma; build:artifact); owner live panel check approved by Darko before release; released as v2.2.0 (commit `c1d93f0`). |
-| G-22 | Assumed window durations for pace ticks | Code gates PASS; owner acceptance PENDING | 2026-11-29. Typecheck 0; Node 809/809; QML 471/471; validate:plasma 0; build:artifact 0 (sequential clean-dist runs). Independent `reviewer`: PASS with should-fixes — P2 Kimi `week` id collision fixed with the positional rule (index 0 only), P3 test gap closed, P3 detail-delegate consistency guard applied. Visual captures in `.cache/m22-shots/`. Release awaits owner live panel acceptance. |
+| G-22 | Assumed window durations for pace ticks | PASS | 2026-11-29. Typecheck 0; Node 809/809; QML 471/471; validate:plasma 0; build:artifact 0 (sequential clean-dist runs). Independent `reviewer`: PASS with should-fixes — P2 Kimi `week` id collision fixed with the positional rule (index 0 only), P3 test gap closed, P3 detail-delegate consistency guard applied. Visual captures in `.cache/m22-shots/`. Owner live panel check approved by Darko, who confirmed the hollow/solid distinction stays; released as v2.3.0 (commit `3fa3e1c`). |
 
 ## Handoff Block
 
-*Refreshed 2026-11-22. It replaces the 2026-09-25 block; earlier handoff notes are historical, and the Gate Log is the evidence of record.*
+*Refreshed 2026-11-29. It replaces the 2026-09-25 block; earlier handoff notes are historical, and the Gate Log is the evidence of record.*
 
-- **Released:** v2.2.0 (2026-11-22) — M19 Muse Code provider (opt-in), M20 headroom overview tab + popup redesign, M21 offline `kuota doctor`, plus G-RL follow-up cleanups. v2.1.1 (2026-11-22) — Mistral stale-data fix: the collector reads the admin dashboard's tRPC `billing.budget` procedure instead of the retired REST budget path. v2.1.0 (2026-11-06) added the Mistral + OpenDesign providers (M18, gate G-18 passed). M17 standalone credentials (drop Pi auth, `kuota login`) shipped as v2.0.0 (2026-10-02).
+- **Released:** v2.3.0 (2026-11-29) — M22 assumed-duration pace ticks: fixed-length windows whose wire identity encodes the duration (Claude session/weekly, weekly windows of Grok/Kimi/OpenCode/CommandCode/Muse, CommandCode fiveHour) show hollow elapsed-time ticks; wire-reported durations stay solid and always win; presentation-only, collector contract unchanged. v2.2.0 (2026-11-22) — M19 Muse Code provider (opt-in), M20 headroom overview tab + popup redesign, M21 offline `kuota doctor`, plus G-RL follow-up cleanups. v2.1.1 (2026-11-22) — Mistral stale-data fix: the collector reads the admin dashboard's tRPC `billing.budget` procedure instead of the retired REST budget path. v2.1.0 (2026-11-06) added the Mistral + OpenDesign providers (M18, gate G-18 passed). M17 standalone credentials (drop Pi auth, `kuota login`) shipped as v2.0.0 (2026-10-02).
 - **Providers (ten, including M19):** Claude, Codex, Grok, Kimi, Cursor, OpenCode, CommandCode, Mistral (opt-in), OpenDesign (opt-in), Muse Code (opt-in).
 - **Open GitHub issues:** none open. Issues #8 ([P2] offline doctor diagnostics) and #9 ([P3] reset-aware headroom overview) are resolved by v2.2.0; all others are closed.
 - **In progress:** none pending for this release. Muse Code provider (M19), the headroom overview tab + popup redesign (#9, M20), offline `kuota doctor` (#8, M21), and the remaining G-RL follow-ups shipped in v2.2.0.
@@ -1771,15 +1771,16 @@ always win.
   Hollow tick: 4 px wide, transparent fill, 1 px border in the text color;
   reported ticks unchanged (solid 2 px).
 - [x] Refresh README, changelog.
-- [ ] Gate G-22 — code gates PASSED 2026-11-29, owner acceptance PENDING:
-  sequential clean-`dist` runs: typecheck 0; Node 809/809; QML 471/471;
-  validate:plasma 0; build:artifact 0. Independent `reviewer` verdict PASS
-  with should-fixes; the correction round applied the Kimi positional rule
-  (P2) and the detail-delegate consistency guard (P3), re-ran every gate
-  green. Visual verification: synthetic-snapshot captures in
-  `.cache/m22-shots/` show hollow assumed ticks on Claude's session/weekly
-  bars versus solid reported ticks on Codex's bars. Awaiting owner live
-  panel acceptance before release.
+- [x] **Gate G-22 — PASSED 2026-11-29:** sequential clean-`dist` runs:
+  typecheck 0; Node 809/809; QML 471/471; validate:plasma 0; build:artifact 0.
+  Independent `reviewer` verdict PASS with should-fixes; the correction round
+  applied the Kimi positional rule (P2) and the detail-delegate consistency
+  guard (P3), re-ran every gate green. Visual verification: synthetic-snapshot
+  captures in `.cache/m22-shots/` show hollow assumed ticks on Claude's
+  session/weekly bars versus solid reported ticks on Codex's bars. Owner live
+  panel check approved by Darko the same day — including an explicit decision
+  to KEEP the hollow/solid distinction after weighing a unified-look
+  alternative. Released as **2.3.0** (commit `3fa3e1c`).
 
 ## Deferred providers
 
