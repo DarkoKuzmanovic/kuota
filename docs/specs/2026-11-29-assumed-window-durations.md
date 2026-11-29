@@ -1,7 +1,7 @@
 # Assumed window durations for elapsed-time ticks
 
 **Date:** 2026-11-29
-**Status:** Owner-approved scope, 2026-11-29 (scope: fixed-only · appearance: distinct · configuration: default-on, no setting — recorded in this session's decision checkpoint). Implemented 2026-11-29: all code gates pass; owner live panel acceptance pending (PLAN.md G-22).
+**Status:** Owner-approved scope, 2026-11-29 (scope: fixed-only · appearance: distinct · configuration: default-on, no setting — recorded in this session's decision checkpoint). Implemented 2026-11-29: all code gates pass. Owner reviewed the distinct hollow/solid rendering on the live panel the same day and confirmed it after weighing a unified-look alternative — the distinction stays.
 **Amends:** [Overview tab and popup redesign](2026-11-22-overview-popup-redesign-design.md) — supersedes the sentence *"A duration is never inferred from a window label or a customary provider period"* for the closed set of fixed-length windows defined here.
 
 ## Purpose and boundaries
