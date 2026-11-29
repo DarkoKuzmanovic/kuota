@@ -13,6 +13,8 @@ left unread on disk (see **Removed** under [1.3.0]).
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-11-29
+
 ### Added
 
 - **Assumed-duration pace ticks.** Fixed-length windows whose duration is
