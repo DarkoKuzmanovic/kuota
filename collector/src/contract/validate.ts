@@ -425,8 +425,8 @@ function parseProviderDetails(
     }
     return details === undefined ? undefined : { kimi: details };
   }
-  if (id === "opencode") {
-    // OpenCode records are windows-only by design (nothing usable on the wire).
+  if (id === "opencode" || id === "antigravity") {
+    // OpenCode and Antigravity records are windows-only by design (nothing usable on the wire).
     addIssue(errors, `${path}.${id}`, "provider has no details namespace");
     return undefined;
   }

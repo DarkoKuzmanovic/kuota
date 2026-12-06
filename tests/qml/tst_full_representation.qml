@@ -81,7 +81,7 @@ TestCase {
     // ---- Tabs and selection ----
 
     function test_standaloneOffersEverySupportedProvider() {
-        var ids = ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"];
+        var ids = ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"];
         full.snapshot = sampleSnapshot(ids.map(function(id) { return { id: id, state: "auth-needed" }; }));
         compare(full.providerOrder, ids);
         compare(full.enabledProviderIds, ids);
@@ -103,7 +103,7 @@ TestCase {
             });
             verify(bar.clip, "overflowing tab content must not paint over Refresh");
             verify(full.refreshButtonItem.mapToItem(full, 0, 0).x + full.refreshButtonItem.width <= full.width);
-            compare(bar.count, 11);
+            compare(bar.count, 12);
             bar.currentIndex = 0;
             bar.itemAt(0).forceActiveFocus();
             for (var i = 1; i < bar.count; i++) {

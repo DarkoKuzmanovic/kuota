@@ -11,7 +11,7 @@ TestCase {
             providerOrder: ["commandcode", "claude"],
             claudeVisible: true, codexVisible: false, grokVisible: false,
             kimiVisible: false, cursorVisible: false, opencodeVisible: false,
-            commandcodeVisible: true
+            commandcodeVisible: true, antigravityVisible: false
         });
         compare(ConfigModel.enabledProviders(settings), ["claude", "commandcode"]);
         compare(ConfigModel.assembleDisplayConfig(settings).order, ["commandcode", "claude"]);
@@ -20,21 +20,21 @@ TestCase {
         compare(ConfigModel.enabledProviders(settings), []);
         var garbage = ConfigModel.sanitize({ claudeVisible: "false", providerOrder: ["synthetic-unknown"] });
         // Browser-session providers are opt-in: never collected by default or from garbage.
-        compare(ConfigModel.enabledProviders(garbage), ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode"]);
-        compare(ConfigModel.enabledProviders(ConfigModel.sanitize(null)), ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode"]);
+        compare(ConfigModel.enabledProviders(garbage), ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity"]);
+        compare(ConfigModel.enabledProviders(ConfigModel.sanitize(null)), ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity"]);
     }
 
     function test_knownProvidersExcludeUmans() {
-        compare(ConfigModel.KNOWN_PROVIDERS, ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"]);
+        compare(ConfigModel.KNOWN_PROVIDERS, ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"]);
     }
 
     function test_sanitizeDropsUmansFromOrder() {
         var settings = ConfigModel.sanitize({
-            providerOrder: ["claude", "umans", "codex", "grok", "kimi", "cursor", "opencode", "commandcode"],
+            providerOrder: ["claude", "umans", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity"],
             umansVisible: true
         });
         verify(settings.providerOrder.indexOf("umans") === -1);
-        compare(settings.providerOrder, ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"]);
+        compare(settings.providerOrder, ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"]);
         verify(!("umansVisible" in settings));
     }
 
@@ -133,7 +133,7 @@ TestCase {
         compare(empty.museWindow, "");
         compare(empty.claudeWindow, "");
         compare(empty.codexWindow, "");
-        compare(JSON.stringify(empty.providerOrder), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"]));
+        compare(JSON.stringify(empty.providerOrder), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"]));
 
         var garbage = ConfigModel.sanitize({
             refreshIntervalMinutes: "soon",
@@ -160,7 +160,7 @@ TestCase {
         compare(garbage.separator, " · ");
         compare(garbage.fontScale, 1.0);
         compare(garbage.showCountdown, true);
-        compare(JSON.stringify(garbage.providerOrder), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"]));
+        compare(JSON.stringify(garbage.providerOrder), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"]));
         compare(garbage.claudeVisible, true);
         compare(garbage.codexVisible, true);
         compare(garbage.grokVisible, true);
@@ -173,7 +173,7 @@ TestCase {
 
         var nullInput = ConfigModel.sanitize(null);
         compare(nullInput.refreshIntervalMinutes, 5);
-        compare(JSON.stringify(nullInput.providerOrder), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"]));
+        compare(JSON.stringify(nullInput.providerOrder), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"]));
     }
 
     function test_displayConfigAssemblyCustomOrderAndVisibility() {
@@ -185,7 +185,7 @@ TestCase {
         });
         var displayConfig = ConfigModel.assembleDisplayConfig(sanitized);
 
-        compare(JSON.stringify(displayConfig.order), JSON.stringify(["codex", "claude", "kimi", "cursor", "opencode", "commandcode"]));
+        compare(JSON.stringify(displayConfig.order), JSON.stringify(["codex", "claude", "kimi", "cursor", "opencode", "commandcode", "antigravity"]));
         compare(displayConfig.visibility.claude, true);
         compare(displayConfig.visibility.codex, true);
         compare(displayConfig.visibility.grok, false);
@@ -193,6 +193,7 @@ TestCase {
         compare(displayConfig.visibility.cursor, true);
         compare(displayConfig.visibility.opencode, true);
         compare(displayConfig.visibility.commandcode, true);
+        compare(displayConfig.visibility.antigravity, true);
         verify(isRecord(displayConfig.metric));
         verify(isRecord(displayConfig.window));
     }
@@ -204,7 +205,7 @@ TestCase {
             codexVisible: true
         });
         var displayConfig = ConfigModel.assembleDisplayConfig(sanitized);
-        compare(JSON.stringify(displayConfig.order), JSON.stringify(["grok", "codex", "claude", "kimi", "cursor", "opencode", "commandcode"]));
+        compare(JSON.stringify(displayConfig.order), JSON.stringify(["grok", "codex", "claude", "kimi", "cursor", "opencode", "commandcode", "antigravity"]));
         compare(displayConfig.visibility.claude, true);
         compare(displayConfig.visibility.codex, true);
         compare(displayConfig.visibility.grok, true);
@@ -222,7 +223,8 @@ TestCase {
             kimiVisible: false,
             cursorVisible: false,
             opencodeVisible: false,
-            commandcodeVisible: false
+            commandcodeVisible: false,
+            antigravityVisible: false
         });
         var displayConfig = ConfigModel.assembleDisplayConfig(sanitized);
         compare(displayConfig.order.length, 0);
@@ -404,7 +406,7 @@ TestCase {
     function test_knownWindowsKeysMatchSelectableProviderKeys() {
         // Every KNOWN_WINDOWS entry maps to exactly one <id>Window key and to
         // a selectable provider; Cursor deliberately has no entry.
-        var selectable = ["claude", "codex", "grok", "kimi", "opencode", "commandcode", "mistral", "opendesign", "muse"];
+        var selectable = ["claude", "codex", "grok", "kimi", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"];
         selectable.sort();
         var listed = [];
         for (var id in ConfigModel.KNOWN_WINDOWS) {
@@ -425,7 +427,7 @@ TestCase {
         });
         // sanitize keeps a clean unique order of known providers only,
         // appending every remaining known provider in canonical order.
-        compare(JSON.stringify(sanitized.providerOrder), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"]));
+        compare(JSON.stringify(sanitized.providerOrder), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"]));
     }
 
     // ---- M-T1 theming schema ----

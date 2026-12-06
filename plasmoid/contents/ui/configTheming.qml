@@ -30,6 +30,8 @@ Kirigami.FormLayout {
     property string cfg_opencodeCustomIcon: ""
     property string cfg_commandcodeAccentColor: ""
     property string cfg_commandcodeCustomIcon: ""
+    property string cfg_antigravityAccentColor: ""
+    property string cfg_antigravityCustomIcon: ""
     property string cfg_mistralAccentColor: ""
     property string cfg_mistralCustomIcon: ""
     property string cfg_opendesignAccentColor: ""
@@ -55,6 +57,8 @@ Kirigami.FormLayout {
             return qsTr("OpenCode");
         case "commandcode":
             return qsTr("CommandCode");
+        case "antigravity":
+            return qsTr("Antigravity");
         case "mistral":
             return qsTr("Mistral");
         case "opendesign":
@@ -78,6 +82,8 @@ Kirigami.FormLayout {
             return "utilities-terminal";
         case "commandcode":
             return "run-build";
+        case "antigravity":
+            return "arrow-up-double";
         case "mistral":
             return "weather-windy";
         case "opendesign":

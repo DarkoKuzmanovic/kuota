@@ -845,6 +845,15 @@ TestCase {
         }
     }
 
+    function test_antigravityHasNoFactsAndAnInstallHint() {
+        var model = FullModel.buildFullViewModel({
+            id: "antigravity", state: "ok",
+            windows: [{ id: "claude-gpt-5h", label: "Claude/GPT 5h", durationSeconds: 18000, usedPercent: 0 }]
+        });
+        compare(model.facts.length, 0);
+        verify(FullModel.buildFullViewModel({ id: "antigravity", state: "auth-needed" }).stateMessage.indexOf("install the Antigravity CLI (agy)") !== -1);
+    }
+
     function test_musePlanAndLoginHint() {
         var model = FullModel.buildFullViewModel({
             id: "muse", state: "ok",

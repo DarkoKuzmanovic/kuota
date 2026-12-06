@@ -13,7 +13,7 @@ TestCase {
     }
 
     function test_exposesCanonicalProviderIdsInOrder() {
-        compare(CollectorCommand.CANONICAL_PROVIDER_IDS.length, 10);
+        compare(CollectorCommand.CANONICAL_PROVIDER_IDS.length, 11);
         compare(CollectorCommand.CANONICAL_PROVIDER_IDS[0], "claude");
         compare(CollectorCommand.CANONICAL_PROVIDER_IDS[1], "codex");
         compare(CollectorCommand.CANONICAL_PROVIDER_IDS[2], "grok");
@@ -21,7 +21,8 @@ TestCase {
         compare(CollectorCommand.CANONICAL_PROVIDER_IDS[4], "cursor");
         compare(CollectorCommand.CANONICAL_PROVIDER_IDS[5], "opencode");
         compare(CollectorCommand.CANONICAL_PROVIDER_IDS[6], "commandcode");
-        compare(CollectorCommand.CANONICAL_PROVIDER_IDS[9], "muse");
+        compare(CollectorCommand.CANONICAL_PROVIDER_IDS[7], "antigravity");
+        compare(CollectorCommand.CANONICAL_PROVIDER_IDS[10], "muse");
     }
 
     // --- Defaults / providers omitted ---------------------------------
@@ -279,7 +280,7 @@ TestCase {
     function test_canonicalizeDefaultsToFullSetForUndefinedAndNull() {
         var fromUndefined = CollectorCommand.canonicalizeProviders(undefined);
         compare(fromUndefined.defaultAll, true);
-        compare(fromUndefined.ids.length, 10);
+        compare(fromUndefined.ids.length, 11);
         var fromNull = CollectorCommand.canonicalizeProviders(null);
         compare(fromNull.defaultAll, true);
     }

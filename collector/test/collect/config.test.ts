@@ -22,7 +22,7 @@ test("defaults to all canonical providers with bounded internal defaults", () =>
   assertValueFree(() => parseCollectorConfig(null));
 });
 
-test("default config enables seven providers and leaves the opt-in browser-session providers off", () => {
+test("default config enables eight providers and leaves the opt-in browser-session providers off", () => {
   assert.deepEqual(
     DEFAULT_COLLECTOR_CONFIG.providers.map((provider) => [provider.id, provider.enabled]),
     [
@@ -33,6 +33,7 @@ test("default config enables seven providers and leaves the opt-in browser-sessi
       ["cursor", true],
       ["opencode", true],
       ["commandcode", true],
+      ["antigravity", true],
       ["mistral", false],
       ["opendesign", false],
       ["muse", false],
@@ -50,6 +51,7 @@ test("normalizes enabled provider IDs to canonical order", () => {
       { id: "cursor", enabled: false },
       { id: "opencode", enabled: false },
       { id: "commandcode", enabled: false },
+      { id: "antigravity", enabled: false },
       { id: "mistral", enabled: false },
       { id: "opendesign", enabled: false },
       { id: "muse", enabled: false },
@@ -72,7 +74,7 @@ test("umans-only enabledProviders yields all disabled", () => {
   const config = parseCollectorConfig({ enabledProviders: ["umans"] });
   assert.deepEqual(
     config.providers.map((provider) => provider.enabled),
-    [false, false, false, false, false, false, false, false, false, false],
+    [false, false, false, false, false, false, false, false, false, false, false],
   );
 });
 

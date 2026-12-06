@@ -140,6 +140,8 @@ FocusScope {
             return qsTr("OpenCode");
         case "commandcode":
             return qsTr("CommandCode");
+        case "antigravity":
+            return qsTr("Antigravity");
         case "mistral":
             return qsTr("Mistral");
         case "opendesign":

@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = 2 as const;
 
-export const PROVIDER_IDS = ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"] as const;
+export const PROVIDER_IDS = ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 export const PROVIDER_STATES = ["ok", "stale", "auth-needed", "error"] as const;
@@ -240,6 +240,11 @@ export type OpenCodeProviderRecord =
   | CurrentProviderRecord<"opencode", never>
   | StaleProviderRecord<"opencode", never, never>;
 
+/** Antigravity records are windows-only too: `agy usage --json` carries no detail facts. */
+export type AntigravityProviderRecord =
+  | CurrentProviderRecord<"antigravity", never>
+  | StaleProviderRecord<"antigravity", never, never>;
+
 export type CommandCodeProviderRecord =
   | CurrentProviderRecord<"commandcode", CommandCodeProviderDetails>
   | StaleProviderRecord<"commandcode", CommandCodeProviderDetails, { readonly commandcode: NonEmptyCommandCodeDetails }>;
@@ -264,6 +269,7 @@ export type ProviderRecord =
   | CursorProviderRecord
   | OpenCodeProviderRecord
   | CommandCodeProviderRecord
+  | AntigravityProviderRecord
   | MistralProviderRecord
   | OpenDesignProviderRecord
   | MuseProviderRecord;
@@ -283,6 +289,7 @@ type _AssertKimi = _AssertProviderRecordFor<"kimi">;
 type _AssertCursor = _AssertProviderRecordFor<"cursor">;
 type _AssertOpencode = _AssertProviderRecordFor<"opencode">;
 type _AssertCommandcode = _AssertProviderRecordFor<"commandcode">;
+type _AssertAntigravity = _AssertProviderRecordFor<"antigravity">;
 type _AssertMistral = _AssertProviderRecordFor<"mistral">;
 type _AssertOpendesign = _AssertProviderRecordFor<"opendesign">;
 type _AssertMuse = _AssertProviderRecordFor<"muse">;

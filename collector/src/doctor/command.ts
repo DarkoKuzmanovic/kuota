@@ -20,6 +20,7 @@ import { readKimiAuth } from "../providers/kimi/auth.js";
 import { readCursorAuth } from "../providers/cursor/auth.js";
 import { readOpencodeAuth } from "../providers/opencode/auth.js";
 import { readCommandCodeAuth } from "../providers/commandcode/auth.js";
+import { hasAgyState, resolveAgyBinary } from "../providers/antigravity/adapter.js";
 import { readSessionCookie, type SessionCookieSpec } from "../providers/firefox-cookies.js";
 import { MISTRAL_COOKIE_SPEC } from "../providers/mistral/adapter.js";
 import { OPENDESIGN_COOKIE_SPEC } from "../providers/opendesign/adapter.js";
@@ -31,7 +32,7 @@ interface AuthResult {
   readonly reason?: string;
   readonly credential?: unknown;
 }
-type Source = "Claude Code file" | "Codex CLI file" | "Kuota store" | "Cursor file" | "Firefox cookie" | "environment fallback";
+type Source = "Claude Code file" | "Codex CLI file" | "Kuota store" | "Cursor file" | "Antigravity CLI" | "Firefox cookie" | "environment fallback";
 type Classification = "present" | "missing" | "malformed" | "unsafe" | "expired" | "unavailable";
 interface Diagnosis { readonly source: Source; readonly classification: Classification }
 type Reader = (environment: Readonly<Record<string, string | undefined>>) => Promise<AuthResult>;
@@ -41,6 +42,7 @@ const HINTS: Readonly<Record<ProviderId, string>> = {
   grok: "run in a terminal: kuota login grok", kimi: "run in a terminal: kuota login kimi",
   cursor: "sign in to the Cursor app", opencode: "run in a terminal: kuota login opencode",
   commandcode: "run in a terminal: kuota login commandcode",
+  antigravity: "install the Antigravity CLI (agy) and run it once",
   mistral: "sign in at admin.mistral.ai in Firefox", opendesign: "sign in at open-design.ai in Firefox",
   muse: "sign in at dev.meta.ai in Firefox",
 };
@@ -210,6 +212,8 @@ export async function runDoctor(stdout: { write(chunk: string): void }, home = h
     opencode: () => fallback((env) => readOpencodeAuth({ authPath: store, environment: env }), "Kuota store", environment, now),
     commandcode: () => fallback((env) => readCommandCodeAuth({ authPath: store, environment: env }), "Kuota store", environment, now),
     cursor: () => fallback((env) => readCursorAuth({ homeDirectory: home, environment: env }), "Cursor file", environment, now),
+    // Presence only: doctor stays offline, so it never runs agy itself.
+    antigravity: async () => ({ source: "Antigravity CLI", classification: await resolveAgyBinary(environment.PATH, home) !== undefined && await hasAgyState(home) ? "present" : "missing" }),
     mistral: () => browserCookie(MISTRAL_COOKIE_SPEC, home, environment, now),
     opendesign: () => browserCookie(OPENDESIGN_COOKIE_SPEC, home, environment, now),
     muse: () => browserCookie(MUSE_COOKIE_SPEC, home, environment, now),

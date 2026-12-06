@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,6 +111,23 @@ test("doctor reports every provider offline without revealing environment creden
     assert.match(result.stdout, /kimi.*environment.*present/i);
     assert.doesNotMatch(result.stdout + result.stderr, new RegExp(secret));
     assert.deepEqual(scanForSecrets({ output: result.stdout, errors: result.stderr }), []);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("doctor reports Antigravity CLI presence offline without running agy", () => {
+  const home = mkdtempSync(join(tmpdir(), "kuota-doctor-agy-"));
+  const ran = join(home, "agy-ran");
+  try {
+    const run = () => spawnSync(process.execPath, [cli, "doctor"], { env: { HOME: home, PATH: "/usr/bin:/bin" }, encoding: "utf8", timeout: 10000 }).stdout;
+    assert.match(run(), /antigravity \(default\): Antigravity CLI — not set up/);
+    mkdirSync(join(home, ".local", "bin"), { recursive: true });
+    mkdirSync(join(home, ".gemini", "antigravity-cli"), { recursive: true });
+    writeFileSync(join(home, ".local", "bin", "agy"), `#!/bin/sh\ntouch ${ran}\n`, { mode: 0o755 });
+    assert.match(run(), /antigravity \(default\): Antigravity CLI — present\./);
+    assert.equal(existsSync(ran), false);
+    assert.match(cachedStateExplanation("antigravity", "auth-needed"), /install the Antigravity CLI \(agy\)/);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

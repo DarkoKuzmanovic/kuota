@@ -3,7 +3,7 @@
 // Bundled provider facts, not a configurable registry. PROVIDER_IDS is also
 // the allowlist for the collector command and the response validator, so a
 // new ID widens both.
-var PROVIDER_IDS = Object.freeze(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"]);
+var PROVIDER_IDS = Object.freeze(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"]);
 // Browser-session providers read Firefox cookies, so they start hidden (not collected).
 var OPT_IN_PROVIDER_IDS = Object.freeze(["mistral", "opendesign", "muse"]);
 var PROVIDER_LABELS = Object.freeze({
@@ -14,6 +14,7 @@ var PROVIDER_LABELS = Object.freeze({
     cursor: "Cursor",
     opencode: "OpenCode",
     commandcode: "CommandCode",
+    antigravity: "Antigravity",
     mistral: "Mistral",
     opendesign: "OpenDesign",
     muse: "Muse Code"
@@ -32,6 +33,7 @@ var SELECTABLE_WINDOWS = Object.freeze({
     kimi: Object.freeze(["week", "5h", "daily", "month"]),
     opencode: Object.freeze(["rolling", "weekly", "monthly"]),
     commandcode: Object.freeze(["fiveHour", "weekly"]),
+    antigravity: Object.freeze(["gemini-5h", "gemini-weekly", "claude-gpt-5h", "claude-gpt-weekly"]),
     mistral: Object.freeze(["vibe", "api"]),
     opendesign: Object.freeze(["5h", "weekly"]),
     muse: Object.freeze(["current", "weekly"])

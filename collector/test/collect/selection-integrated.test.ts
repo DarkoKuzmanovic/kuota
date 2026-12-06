@@ -17,6 +17,7 @@ import { createKimiAdapter } from "../../src/providers/kimi/adapter.js";
 import { createCursorAdapter } from "../../src/providers/cursor/adapter.js";
 import { createOpencodeAdapter } from "../../src/providers/opencode/adapter.js";
 import { createCommandCodeAdapter } from "../../src/providers/commandcode/adapter.js";
+import { createAntigravityAdapter } from "../../src/providers/antigravity/adapter.js";
 import { createMistralAdapter } from "../../src/providers/mistral/adapter.js";
 import { createOpenDesignAdapter } from "../../src/providers/opendesign/adapter.js";
 import { createMuseAdapter } from "../../src/providers/muse/adapter.js";
@@ -99,6 +100,13 @@ function spiedRegistry() {
       fetchSubscription: spy("commandcode", "subscription", { outcome: "ok", value: {} }),
       parseUsage: () => ({ ok: true, record: success("commandcode") }),
     })),
+    createProviderRegistration(createAntigravityAdapter({
+      now,
+      locate: spy("antigravity", "auth", "/synthetic-issue7-unused/agy"),
+      run: async () => ({ code: 0, terminated: false, stdout: JSON.stringify(await spy("antigravity", "fetch", { status: "SUCCESS", command: { data: { groups: [
+        { name: "Gemini Models", buckets: [{ id: "gemini-5h", window: "5h", remaining_fraction: 0.9, reset_time: NOW }] },
+      ] } } })()) }),
+    })),
     createProviderRegistration(createMistralAdapter({
       now,
       readCookie: spy("mistral", "auth", { state: "available", cookie: "ory_session_synthetic=not-real" }),
@@ -143,7 +151,7 @@ function spiedRegistry() {
   };
 }
 
-const selections: readonly (readonly ProviderId[])[] = [["commandcode", "claude"], ["cursor", "codex"], ["opendesign", "mistral"], ["muse"], []];
+const selections: readonly (readonly ProviderId[])[] = [["commandcode", "claude"], ["antigravity"], ["cursor", "codex"], ["opendesign", "mistral"], ["muse"], []];
 for (const selected of selections) {
   test(`explicit CLI subset ${selected.join(",") || "empty"} scopes real integrated auth/fetch and shared cache/lock fallback`, async () => {
     const home = await mkdtemp(join(tmpdir(), "kuota-issue7-synthetic-"));

@@ -47,7 +47,7 @@ test("schema v2 identity appends Muse after the existing providers", () => {
   assert.equal(SCHEMA_VERSION, 2);
   assert.deepEqual(
     [...PROVIDER_IDS],
-    ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"],
+    ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"],
   );
   assert.equal((PROVIDER_IDS as readonly string[]).includes("umans"), false);
 });

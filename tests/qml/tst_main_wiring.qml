@@ -17,7 +17,7 @@ TestCase {
     // selection. Every real root refresh still consumes sanitized settings.
     function selectedSettings(ids) {
         var raw = { providerOrder: ids.slice().reverse() };
-        var all = ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode"];
+        var all = ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity"];
         for (var i = 0; i < all.length; i++) raw[all[i] + "Visible"] = ids.indexOf(all[i]) !== -1;
         return raw;
     }
@@ -167,6 +167,7 @@ TestCase {
             property bool cursorVisible: false
             property bool opencodeVisible: false
             property bool commandcodeVisible: false
+            property bool antigravityVisible: false
         }
     }
     function createPerKeyRoot(config) {
@@ -246,7 +247,7 @@ TestCase {
         tryCompare(loader, "status", Loader.Ready);
         var root = loader.item;
 
-        root.configOverride = { claudeVisible: false, codexVisible: false, grokVisible: false, kimiVisible: false, cursorVisible: false, opencodeVisible: false, commandcodeVisible: false };
+        root.configOverride = { claudeVisible: false, codexVisible: false, grokVisible: false, kimiVisible: false, cursorVisible: false, opencodeVisible: false, commandcodeVisible: false, antigravityVisible: false };
 
         compare(root.compactDisplayConfig.order.length, 0);
 
@@ -327,7 +328,7 @@ TestCase {
         compare(root.sanitizedSettings.refreshIntervalMinutes, 5);
         compare(root.refreshTimerInterval, 5 * 60 * 1000);
         compare(root.compactDisplayMode, "icons+text");
-        compare(JSON.stringify(root.compactDisplayConfig.order), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode"]));
+        compare(JSON.stringify(root.compactDisplayConfig.order), JSON.stringify(["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity"]));
 
         loader.destroy();
     }

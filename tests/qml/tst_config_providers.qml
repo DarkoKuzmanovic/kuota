@@ -17,7 +17,7 @@ TestCase {
     // Provider ids with more than one genuinely meaningful usage window get a
     // selector; Cursor (single "plan" window) deliberately has none.
     // Spec: docs/specs/2026-09-05-window-selector-all-providers-design.md
-    readonly property var selectableProviders: ["claude", "codex", "grok", "kimi", "opencode", "commandcode", "mistral", "opendesign", "muse"]
+    readonly property var selectableProviders: ["claude", "codex", "grok", "kimi", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"]
 
     function checkboxes(item) {
         var result = [];
@@ -58,13 +58,13 @@ TestCase {
         compare(component.status, Component.Ready, component.errorString());
         var page = component.createObject(testCase);
         try {
-            var ids = ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "mistral", "opendesign", "muse"];
-            var names = ["Claude", "Codex", "Grok", "Kimi", "Cursor", "OpenCode", "CommandCode", "Mistral", "OpenDesign", "Muse Code"];
+            var ids = ["claude", "codex", "grok", "kimi", "cursor", "opencode", "commandcode", "antigravity", "mistral", "opendesign", "muse"];
+            var names = ["Claude", "Codex", "Grok", "Kimi", "Cursor", "OpenCode", "CommandCode", "Antigravity", "Mistral", "OpenDesign", "Muse Code"];
             var checks = checkboxes(page);
-            compare(checks.length, 10);
+            compare(checks.length, 11);
             for (var i = 0; i < checks.length; i++) {
                 // Opt-in browser-session providers say what enabling them reads.
-                compare(checks[i].text, i < 7 ? "Show and collect usage" : "Show and collect usage (reads your Firefox login)");
+                compare(checks[i].text, i < 8 ? "Show and collect usage" : "Show and collect usage (reads your Firefox login)");
                 compare(checks[i].Accessible.name, names[i] + " display and collection enabled");
                 page["cfg_" + ids[i] + "Visible"] = true;
                 compare(checks[i].checked, true);

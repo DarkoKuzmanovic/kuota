@@ -301,6 +301,8 @@ async function collectAny(
       return collectOne(provider, options);
     case "commandcode":
       return collectOne(provider, options);
+    case "antigravity":
+      return collectOne(provider, options);
     case "mistral":
       return collectOne(provider, options);
     case "opendesign":

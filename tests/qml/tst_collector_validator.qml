@@ -470,6 +470,20 @@ TestCase {
         compare(result.ok, true);
     }
 
+    function test_antigravityIsWindowsOnly() {
+        var provider = {
+            id: "antigravity", state: "ok", lastSuccessAt: "2026-12-06T20:00:00.000Z",
+            windows: [{ id: "gemini-5h", label: "Gemini 5h", durationSeconds: 18000, usedPercent: 3.43, resetAt: "2026-12-06T23:16:12.000Z" },
+                      { id: "claude-gpt-weekly", label: "Claude/GPT weekly", durationSeconds: 604800, usedPercent: 0 }]
+        };
+        function validate() {
+            return CollectorValidator.validateCollectorResponse(json(Fixtures.minimalDocument({ providers: [provider] })));
+        }
+        compare(validate().ok, true);
+        provider.details = { antigravity: {} };
+        compare(validate().ok, false);
+    }
+
     function test_museDetailsAreClosedAndNamespaced() {
         var provider = {
             id: "muse", state: "ok", lastSuccessAt: "2026-11-22T10:00:00.000Z",

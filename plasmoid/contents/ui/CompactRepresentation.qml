@@ -90,6 +90,8 @@ FocusScope {
             return "utilities-terminal";
         case "commandcode":
             return "run-build";
+        case "antigravity":
+            return "arrow-up-double";
         case "mistral":
             return "weather-windy";
         case "opendesign":

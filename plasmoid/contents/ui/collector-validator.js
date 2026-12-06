@@ -296,10 +296,10 @@ function parseProviderDetails(input, id, state) {
         : id === "mistral" ? MISTRAL_DETAIL_KEYS
         : id === "opendesign" ? OPENDESIGN_DETAIL_KEYS
         : id === "muse" ? MUSE_DETAIL_KEYS
-        : id === "opencode" ? null
+        : id === "opencode" || id === "antigravity" ? null
         : CURSOR_DETAIL_KEYS;
     if (detailKeys === null) {
-        // OpenCode records are windows-only by design (nothing usable on the wire).
+        // OpenCode and Antigravity records are windows-only by design (nothing usable on the wire).
         state.invalid = true;
         return undefined;
     }

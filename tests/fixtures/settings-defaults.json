@@ -9,6 +9,7 @@
       "cursor",
       "opencode",
       "commandcode",
+      "antigravity",
       "mistral",
       "opendesign",
       "muse"
@@ -39,6 +40,10 @@
     "default": true
   },
   "commandcodeVisible": {
+    "type": "Bool",
+    "default": true
+  },
+  "antigravityVisible": {
     "type": "Bool",
     "default": true
   },
@@ -75,6 +80,10 @@
     "default": ""
   },
   "commandcodeWindow": {
+    "type": "String",
+    "default": ""
+  },
+  "antigravityWindow": {
     "type": "String",
     "default": ""
   },
@@ -199,6 +208,14 @@
     "default": ""
   },
   "commandcodeCustomIcon": {
+    "type": "String",
+    "default": ""
+  },
+  "antigravityAccentColor": {
+    "type": "String",
+    "default": ""
+  },
+  "antigravityCustomIcon": {
     "type": "String",
     "default": ""
   },

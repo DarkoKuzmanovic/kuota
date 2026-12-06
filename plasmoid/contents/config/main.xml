@@ -17,7 +17,7 @@
   <group name="General">
     <entry name="providerOrder" type="StringList">
       <label>Ordered list of provider IDs for compact and full views.</label>
-      <default>claude,codex,grok,kimi,cursor,opencode,commandcode,mistral,opendesign,muse</default>
+      <default>claude,codex,grok,kimi,cursor,opencode,commandcode,antigravity,mistral,opendesign,muse</default>
     </entry>
     <entry name="claudeVisible" type="Bool">
       <label>Whether Claude is shown in the widget.</label>
@@ -48,6 +48,10 @@
       <default>true</default>
     </entry>
     <!-- 2026-11-06: browser-session providers (read Firefox cookies) are opt-in. -->
+    <entry name="antigravityVisible" type="Bool">
+      <label>Whether Antigravity is shown in the widget.</label>
+      <default>true</default>
+    </entry>
     <entry name="mistralVisible" type="Bool">
       <label>Whether Mistral is shown in the widget.</label>
       <default>false</default>
@@ -82,6 +86,10 @@
     </entry>
     <entry name="commandcodeWindow" type="String">
       <label>Selected CommandCode usage window ID for the compact line. Empty uses the primary window.</label>
+      <default></default>
+    </entry>
+    <entry name="antigravityWindow" type="String">
+      <label>Selected Antigravity usage window ID for the compact line. Empty uses the primary window.</label>
       <default></default>
     </entry>
     <entry name="mistralWindow" type="String">
@@ -208,6 +216,14 @@
     </entry>
     <entry name="commandcodeCustomIcon" type="String">
       <label>CommandCode custom icon: freedesktop name or absolute image path. Empty uses the default icon.</label>
+      <default></default>
+    </entry>
+    <entry name="antigravityAccentColor" type="String">
+      <label>Antigravity accent color. Empty uses the provider identity color.</label>
+      <default></default>
+    </entry>
+    <entry name="antigravityCustomIcon" type="String">
+      <label>Antigravity custom icon: freedesktop name or absolute image path. Empty uses the default icon.</label>
       <default></default>
     </entry>
     <entry name="mistralAccentColor" type="String">

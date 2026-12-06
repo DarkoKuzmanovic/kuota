@@ -15,6 +15,7 @@ import { createKimiAdapter } from "./kimi/adapter.js";
 import { createCursorAdapter } from "./cursor/adapter.js";
 import { createOpencodeAdapter } from "./opencode/adapter.js";
 import { createCommandCodeAdapter } from "./commandcode/adapter.js";
+import { createAntigravityAdapter } from "./antigravity/adapter.js";
 import { createMistralAdapter } from "./mistral/adapter.js";
 import { createOpenDesignAdapter } from "./opendesign/adapter.js";
 import { createMuseAdapter } from "./muse/adapter.js";
@@ -103,6 +104,7 @@ export const KIMI_ADAPTER = createKimiAdapter();
 export const CURSOR_ADAPTER = createCursorAdapter();
 export const OPENCODE_ADAPTER = createOpencodeAdapter();
 export const COMMANDCODE_ADAPTER = createCommandCodeAdapter();
+export const ANTIGRAVITY_ADAPTER = createAntigravityAdapter();
 export const MISTRAL_ADAPTER = createMistralAdapter();
 export const OPENDESIGN_ADAPTER = createOpenDesignAdapter();
 export const MUSE_ADAPTER = createMuseAdapter();
@@ -116,6 +118,7 @@ export const PLACEHOLDER_ADAPTERS = [
   CURSOR_ADAPTER,
   OPENCODE_ADAPTER,
   COMMANDCODE_ADAPTER,
+  ANTIGRAVITY_ADAPTER,
   MISTRAL_ADAPTER,
   OPENDESIGN_ADAPTER,
   MUSE_ADAPTER,
@@ -128,6 +131,7 @@ const KIMI_REGISTRATION = createProviderRegistration(KIMI_ADAPTER);
 const CURSOR_REGISTRATION = createProviderRegistration(CURSOR_ADAPTER);
 const OPENCODE_REGISTRATION = createProviderRegistration(OPENCODE_ADAPTER);
 const COMMANDCODE_REGISTRATION = createProviderRegistration(COMMANDCODE_ADAPTER);
+const ANTIGRAVITY_REGISTRATION = createProviderRegistration(ANTIGRAVITY_ADAPTER);
 const MISTRAL_REGISTRATION = createProviderRegistration(MISTRAL_ADAPTER);
 const OPENDESIGN_REGISTRATION = createProviderRegistration(OPENDESIGN_ADAPTER);
 const MUSE_REGISTRATION = createProviderRegistration(MUSE_ADAPTER);
@@ -140,6 +144,7 @@ export const PLACEHOLDER_PROVIDER_REGISTRATIONS = [
   CURSOR_REGISTRATION,
   OPENCODE_REGISTRATION,
   COMMANDCODE_REGISTRATION,
+  ANTIGRAVITY_REGISTRATION,
   MISTRAL_REGISTRATION,
   OPENDESIGN_REGISTRATION,
   MUSE_REGISTRATION,

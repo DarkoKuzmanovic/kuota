@@ -342,6 +342,23 @@ TestCase {
         compare(claude.thresholdLevel, "caution");
     }
 
+    function test_antigravityWindowSelectionAndFallback() {
+        var record = { id: "antigravity", state: "ok", windows: [
+            { id: "gemini-5h", label: "Gemini 5h", usedPercent: 3.43 },
+            { id: "claude-gpt-weekly", label: "Claude/GPT weekly", usedPercent: 81 }
+        ] };
+        var config = defaultConfig();
+        var entry = providerEntry(CompactModel.buildCompactEntries(sampleSnapshot([record]), config), "antigravity");
+        compare(entry.label, "Antigravity");
+        compare(entry.displayValue, "3%");
+        config.window.antigravity = "claude-gpt-weekly";
+        entry = providerEntry(CompactModel.buildCompactEntries(sampleSnapshot([record]), config), "antigravity");
+        compare(entry.displayValue, "81%");
+        record.windows.pop();
+        entry = providerEntry(CompactModel.buildCompactEntries(sampleSnapshot([record]), config), "antigravity");
+        compare(entry.displayValue, "3%");
+    }
+
     function test_museWindowSelectionAndFallback() {
         var record = { id: "muse", state: "ok", windows: [
             { id: "current", label: "Current", usedPercent: 10 },

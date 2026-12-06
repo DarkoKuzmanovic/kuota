@@ -647,6 +647,7 @@ var LOGIN_HINTS = Object.freeze({
     kimi: "run in a terminal: kuota login kimi",
     opencode: "run in a terminal: kuota login opencode",
     commandcode: "run in a terminal: kuota login commandcode",
+    antigravity: "install the Antigravity CLI (agy) and run it once",
     mistral: "sign in at admin.mistral.ai in Firefox",
     opendesign: "sign in at open-design.ai in Firefox",
     muse: "sign in at dev.meta.ai in Firefox"
