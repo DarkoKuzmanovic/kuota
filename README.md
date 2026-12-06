@@ -3,8 +3,8 @@
 **AI account usage in your KDE Plasma panel.**
 
 Kuota shows the usage windows, reset times, and account limits reported by
-**Claude, Codex, Grok, Kimi, Cursor, OpenCode Go, CommandCode, Mistral,
-OpenDesign, and Muse Code**. Use it as a compact panel summary or open the
+**Claude, Codex, Grok, Kimi, Cursor, OpenCode Go, CommandCode, Antigravity,
+Mistral, OpenDesign, and Muse Code**. Use it as a compact panel summary or open the
 overview and provider details on the panel or desktop.
 
 It needs no Pi installation, permanent service, or runtime npm dependencies.
@@ -23,8 +23,8 @@ Needs KDE Plasma 6 and Node.js ≥20 at `/usr/bin/node` (full list under
 [latest release](https://github.com/DarkoKuzmanovic/kuota/releases/latest), then:
 
 ```bash
-kpackagetool6 -t Plasma/Applet -i kuota-v2.3.0.plasmoid   # first install
-kpackagetool6 -t Plasma/Applet -u kuota-v2.3.0.plasmoid   # upgrade
+kpackagetool6 -t Plasma/Applet -i kuota-v2.4.0.plasmoid   # first install
+kpackagetool6 -t Plasma/Applet -u kuota-v2.4.0.plasmoid   # upgrade
 ```
 
 Add **Kuota** from Plasma's **Add Widgets** dialog, then sign in to the
@@ -41,8 +41,8 @@ code. To build from source instead, see [Installation](#installation).
   reset, and current state. Select a row for that provider's details.
 - **Detail view:** usage cards, reset countdowns, last-successful update time,
   and provider-specific facts. A solid pace tick marks elapsed window time when
-  the provider reports both a reset and a window duration (Codex and OpenDesign
-  windows, Muse's current window, Kimi's short window). A hollow tick marks the
+  the provider reports both a reset and a window duration (Codex, OpenDesign
+  and Antigravity windows, Muse's current window, Kimi's short window). A hollow tick marks the
   same for fixed-length windows whose duration is encoded in the provider's own
   wire identity (Claude's session and weekly windows, the weekly windows of
   Grok, Kimi, OpenCode, CommandCode and Muse, CommandCode's five-hour window);
@@ -69,7 +69,7 @@ bar.
 
 ## Project status
 
-Current release: **2.3.0** (2026-11-29), with the installable `.plasmoid` on
+Current release: **2.4.0** (2026-12-06), with the installable `.plasmoid` on
 [GitHub Releases](https://github.com/DarkoKuzmanovic/kuota/releases). The
 [changelog](CHANGELOG.md) tracks the full history back to 1.0.0. Kuota is not
 on the KDE Store yet. See the [roadmap](ROADMAP.md) for candidate work, not
@@ -86,6 +86,7 @@ promises.
 | `flock` from util-linux | Collector locking uses **`/usr/bin/flock`**. |
 | `zip` | Needed to build the installable archive from source. |
 | curl | Used when Codex's normal HTTP request needs the fallback transport. |
+| Antigravity CLI (`agy`) | Optional; only for the Antigravity provider. Found on `PATH` or at `~/.local/bin/agy`. |
 | `sqlite3` | Needed at **`/usr/bin/sqlite3`** to read the local Cursor session and the Firefox login for Mistral/OpenDesign/Muse Code; not needed when a usable environment fallback is used. |
 
 For development, also install Qt 6's `qmllint`, Qt Quick Test, Kirigami, and the
@@ -120,8 +121,8 @@ HOME with an allowlisted environment; it does not use your credentials. See the
 The build produces:
 
 ```text
-dist/artifact/kuota-v2.3.0/           unpacked Plasma package
-dist/artifact/kuota-v2.3.0.plasmoid  verified installable archive
+dist/artifact/kuota-v2.4.0/           unpacked Plasma package
+dist/artifact/kuota-v2.4.0.plasmoid  verified installable archive
 ```
 
 The installer installs or upgrades the package for your user. Open Plasma's
@@ -168,8 +169,9 @@ kuota doctor             # offline credential, cache, and runtime diagnostics
 kuota logout codex
 ```
 
-Claude, Cursor, Mistral, OpenDesign, and Muse Code need no `kuota login`: Kuota
-reads the login you already have in Claude Code, Cursor, or Firefox.
+Claude, Cursor, Antigravity, Mistral, OpenDesign, and Muse Code need no
+`kuota login`: Kuota reads the login you already have in Claude Code, Cursor, or
+Firefox, or asks the Antigravity CLI.
 
 Keys are never accepted as command arguments (they would show in `ps`). Never
 put tokens in widget settings, issues, or screenshots. Kuota renews its own
@@ -185,6 +187,7 @@ login. Codex device sign-in must be allowed for your ChatGPT account.
 | **Cursor** | Included-plan spend share, billing reset, membership and on-demand usage facts. | Local Cursor `state.vscdb` session first, then `CURSOR_SESSION_TOKEN`. |
 | **OpenCode Go** | Hosted Go plan: rolling 5-hour, weekly, and monthly percentages with resets. Not arbitrary OpenCode/Zen/API spend. | `kuota login opencode` (API key); `OPENCODE_API_KEY` fallback. |
 | **CommandCode** | Five-hour and optional weekly windows; monthly/purchased/free credit facts and optional plan name. | `kuota login commandcode` (API key); `COMMANDCODE_API_KEY` fallback. |
+| **Antigravity** | Gemini and Claude/GPT model groups, each with 5-hour and weekly remaining quota and resets (untouched limits show no reset). | Runs the official `agy usage --json`; Kuota never reads Antigravity's login. Shows `auth-needed` when `agy` is missing or never run. |
 | **Mistral** *(off by default)* | Vibe Code and API monthly budgets (percent, reset, spend in money); pay-as-you-go flag when returned. | Your Firefox login to admin.mistral.ai (session cookie, read-only); `MISTRAL_SESSION_COOKIE` fallback. |
 | **OpenDesign** *(off by default)* | Coding-plan 5-hour and weekly credit windows; plan tier and wallet balance. | Your Firefox login to open-design.ai (session cookie, read-only); `OPENDESIGN_COOKIE` fallback. |
 | **Muse Code** *(off by default)* | Current (typically 5-hour) and weekly subscription quota percentages and resets, plus plan tier when returned. | Your Firefox `dev.meta.ai` login (`llama_dev_sess`, read-only); `MUSE_SESSION_COOKIE` fallback. |
@@ -254,6 +257,7 @@ latest failed refresh.
 |---|---|
 | Widget missing or old code still shown | Confirm installation used `-t Plasma/Applet`, rebuild the archive, then reload the widget or log out/in. |
 | `auth-needed` | Check the correct credential source for that provider and sign in again. Do not paste the auth file into a bug report. |
+| Antigravity `auth-needed` | Install the Antigravity CLI (`agy`, on `PATH` or `~/.local/bin`), sign in, and run it once so `~/.gemini/antigravity-cli` exists. |
 | Mistral/OpenDesign/Muse `auth-needed` | Sign in to admin.mistral.ai, open-design.ai, or dev.meta.ai in Firefox (the most recently used profile), then refresh. Other browsers aren't read; use the cookie env fallback instead. |
 | Cursor login appears stale | Confirm local Cursor login and `/usr/bin/sqlite3`. Kuota reads committed WAL updates; check DB/WAL/SHM access as described below. |
 | `stale` | Last successful data is retained after a failed refresh. Check for endpoint changes or temporary failures; Claude may be in rate-limit backoff, which repeated Refresh clicks do not override. |

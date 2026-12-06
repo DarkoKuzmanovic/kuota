@@ -8,8 +8,8 @@ implement them. [PLAN.md](PLAN.md) records milestone gates;
 
 - KDE Plasma 6 panel and desktop views, appearance settings, and a standalone,
   short-lived Node collector.
-- Claude, Codex, Grok, Kimi, Cursor, OpenCode Go, CommandCode, Mistral,
-  OpenDesign, and Muse Code adapters (the last three are opt-in).
+- Claude, Codex, Grok, Kimi, Cursor, OpenCode Go, CommandCode, Antigravity,
+  Mistral, OpenDesign, and Muse Code adapters (the last three are opt-in).
 - The All overview with provider selection and elapsed-time ticks where
   supported ([#9](https://github.com/DarkoKuzmanovic/kuota/issues/9)).
 - Offline `kuota doctor` local diagnostics

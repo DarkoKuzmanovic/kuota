@@ -1782,6 +1782,26 @@ always win.
   to KEEP the hollow/solid distinction after weighing a unified-look
   alternative. Released as **2.3.0** (commit `3fa3e1c`).
 
+## Milestone 23 — Antigravity (`agy usage --json`, default-on)
+
+**Owner decisions recorded 2026-12-06** (Orca session, `KUOTAAGY A`: build,
+install locally, release after live check; `KUOTAREL A`: release approved after
+the owner's live panel check). Kuota runs the official, unmodified `agy` CLI
+and never reads Antigravity's own login (Antigravity Terms §6). Default-on like
+Claude/Codex because a missing `agy` or missing `~/.gemini/antigravity-cli`
+fast-fails to `auth-needed` without spawning.
+
+**Counters:** reviews 0 · correction rounds 0 · oracle 0 · direct edits 1.
+
+- [x] Adapter + parser (`collector/src/providers/antigravity/`): PATH then
+  `~/.local/bin/agy`; own process group, SIGTERM→SIGKILL, 8 s + abort bound,
+  256 KiB stdout cap; four ordered windows; epoch resets omitted; windows-only.
+- [x] Contract, QML validator mirror, doctor (offline presence only), settings
+  chain (`antigravityVisible/Window/AccentColor/CustomIcon`), tests.
+- [x] **Gate G-23 — PASSED 2026-12-06:** typecheck 0; Node 819/819; QML
+  474/474; validate:plasma 0; build:artifact 0. Live collector: `ok` with four
+  windows. Owner live panel check approved. Released as **2.4.0**.
+
 ## Deferred providers
 
 ### Meta Muse Code — deferred 2026-09-25; superseded by Milestone 19 (2026-11-22)

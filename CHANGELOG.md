@@ -13,6 +13,21 @@ left unread on disk (see **Removed** under [1.3.0]).
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-06
+
+### Added
+
+- **Antigravity provider.** Kuota now shows Antigravity quota from the official
+  `agy usage --json` CLI: Gemini 5h, Gemini weekly, Claude/GPT 5h and
+  Claude/GPT weekly windows with used percentages and resets. It is on by
+  default and needs no Kuota login. Kuota never reads Antigravity's own login;
+  it only runs the unmodified `agy` binary (found on `PATH`, then
+  `~/.local/bin/agy`) with a time and output bound. When `agy` is missing or
+  has never been run, the provider shows `auth-needed` without starting it.
+  Untouched limits report a 1970 reset; Kuota omits that reset instead of
+  showing it. New settings keys: `antigravityVisible`, `antigravityWindow`,
+  `antigravityAccentColor`, `antigravityCustomIcon`.
+
 ## [2.3.0] - 2026-11-29
 
 ### Added
